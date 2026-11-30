@@ -1,0 +1,27 @@
+name: Validate dependency security
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: gem install jekyll --no-document
+      - run: npm run build
+      - name: Verify copied binary assets
+        run: |
+          for font in src/fonts/*; do cmp "$font" "assets/fonts/${font##*/}"; done
+          for image in src/img/*; do cmp "$image" "assets/img/${image##*/}"; done
